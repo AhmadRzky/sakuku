@@ -36,7 +36,7 @@
           <button type="button" data-type="income">Pemasukan</button>
         </div>
         <label>Jumlah (Rp)
-          <input id="amount" type="number" min="1" step="1" inputmode="numeric" placeholder="25000" required>
+          <input id="amount" class="money-input" type="text" min="1" step="1" inputmode="numeric" placeholder="25.000" required>
         </label>
         <label>Kategori
           <select id="category"></select>
@@ -80,7 +80,7 @@
           <select id="budgetCategory"></select>
         </label>
         <label>Batas sebulan (Rp)
-          <input id="budgetAmount" type="number" min="1" step="1" inputmode="numeric" placeholder="1000000" required>
+          <input id="budgetAmount" class="money-input" type="text" min="1" step="1" inputmode="numeric" placeholder="1.000.000" required>
         </label>
         <button class="primary" type="submit">Simpan budget</button>
         <div id="budgetList" class="feature-list"></div>
@@ -97,7 +97,7 @@
             <input id="debtName" type="text" maxlength="60" placeholder="Contoh: Budi" required>
           </label>
           <label>Jumlah (Rp)
-            <input id="debtAmount" type="number" min="1" step="1" inputmode="numeric" placeholder="400000" required>
+            <input id="debtAmount" class="money-input" type="text" min="1" step="1" inputmode="numeric" placeholder="400.000" required>
           </label>
           <label>Tanggal bayar / ditagih
             <input id="debtDue" type="date">
@@ -117,7 +117,7 @@
             <input id="billName" type="text" maxlength="60" placeholder="Contoh: Listrik, pulsa, internet" required>
           </label>
           <label>Jumlah kira-kira (Rp)
-            <input id="billAmount" type="number" min="1" step="1" inputmode="numeric" placeholder="120000" required>
+            <input id="billAmount" class="money-input" type="text" min="1" step="1" inputmode="numeric" placeholder="120.000" required>
           </label>
           <label>Jatuh tempo tiap tanggal
             <input id="billDay" type="number" min="1" max="31" step="1" inputmode="numeric" placeholder="10" required>
@@ -135,7 +135,7 @@
             <input id="goalName" type="text" maxlength="60" placeholder="Contoh: HP baru" required>
           </label>
           <label>Target jumlah (Rp)
-            <input id="goalTarget" type="number" min="1" step="1" inputmode="numeric" placeholder="2000000" required>
+            <input id="goalTarget" class="money-input" type="text" min="1" step="1" inputmode="numeric" placeholder="2.000.000" required>
           </label>
           <button class="primary" type="submit">Buat target</button>
           <div id="goalList" class="feature-list"></div>

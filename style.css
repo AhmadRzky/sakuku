@@ -34,14 +34,14 @@ input, select, button {
 }
 button { cursor: pointer; }
 button:hover { border-color: #b9c8ba; }
-.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 12px; }
+.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
 .card { border-radius: var(--radius); padding: 16px; border: 1px solid var(--line); background: var(--panel); }
 .card span { display: block; color: var(--muted); font-size: 13px; font-weight: 600; margin-bottom: 6px; }
 .card strong { font-size: clamp(18px, 3.4vw, 26px); }
 .card.income { background: var(--green-soft); }
 .card.expense { background: var(--red-soft); }
 .card.balance { background: var(--amber-soft); }
-.grid { display: grid; grid-template-columns: 380px 1fr; gap: 12px; align-items: start; }
+.grid { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 12px; align-items: start; }
 .stack { display: grid; gap: 12px; }
 .panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; }
 .panel h2 { margin: 0 0 14px; font-size: 18px; }
@@ -115,7 +115,7 @@ footer { color: var(--muted); font-size: 13px; text-align: center; margin-top: 2
   .report h1 { font-size: 26px; margin: 0 0 2px; }
   .report h2 { font-size: 16px; margin: 22px 0 8px; }
   .report .period { color: #68736b; margin: 0 0 16px; }
-  .report .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .report .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
   .report table { width: 100%; border-collapse: collapse; margin-top: 6px; }
   .report th, .report td { border: 1px solid #dde5dd; padding: 7px 9px; text-align: left; }
   .report th { background: #e3f2e9; }
@@ -124,4 +124,20 @@ footer { color: var(--muted); font-size: 13px; text-align: center; margin-top: 2
   .report .bar-fill { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .report .card { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .report footer { margin-top: 24px; }
+}
+
+input, select { width: 100%; min-width: 0; }
+.panel, .card, .stack, .grid > * { min-width: 0; }
+body { overflow-x: hidden; }
+@media (max-width: 900px) {
+  .grid { grid-template-columns: minmax(0, 1fr); }
+  .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .card { padding: 12px 10px; }
+  .card strong { font-size: 16px; }
+  .card span { font-size: 11px; }
+}
+@media (max-width: 420px) {
+  .app { padding: 16px 10px 32px; }
+  .panel { padding: 14px; }
+  .card strong { font-size: 14px; }
 }

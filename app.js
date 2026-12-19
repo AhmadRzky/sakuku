@@ -57,6 +57,19 @@ function save() {
 function newId(prefix) {
   return prefix + "-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 }
+function parseMoney(value) {
+  const digits = String(value).replace(/[^0-9]/g, "");
+  return digits ? Number(digits) : 0;
+}
+function formatMoneyInput(input) {
+  const digits = input.value.replace(/[^0-9]/g, "");
+  input.value = digits ? Number(digits).toLocaleString("id-ID") : "";
+}
+document.addEventListener("input", (e) => {
+  if (e.target.classList && e.target.classList.contains("money-input")) {
+    formatMoneyInput(e.target);
+  }
+});
 function rupiah(n) {
   const sign = n < 0 ? "-" : "";
   return sign + "Rp" + Math.abs(Math.round(n)).toLocaleString("id-ID");
@@ -97,7 +110,7 @@ document.querySelectorAll("#txForm .segmented button").forEach((btn) => {
 
 $("txForm").addEventListener("submit", (e) => {
   e.preventDefault();
-  const amount = Number($("amount").value);
+  const amount = parseMoney($("amount").value);
   if (!amount || amount <= 0) return;
   transactions.push({
     id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
@@ -289,7 +302,7 @@ function renderBudgets(inMonth) {
 $("budgetCategory").innerHTML = CATEGORIES.expense.map((c) => `<option>${c}</option>`).join("");
 $("budgetForm").addEventListener("submit", (e) => {
   e.preventDefault();
-  const amount = Number($("budgetAmount").value);
+  const amount = parseMoney($("budgetAmount").value);
   if (!amount || amount <= 0) return;
   state.budgets[$("budgetCategory").value] = amount;
   save();
@@ -307,7 +320,7 @@ document.querySelectorAll("[data-debt-type]").forEach((btn) => {
 });
 $("debtForm").addEventListener("submit", (e) => {
   e.preventDefault();
-  const amount = Number($("debtAmount").value);
+  const amount = parseMoney($("debtAmount").value);
   if (!amount || amount <= 0) return;
   state.debts.push({
     id: newId("debt"),
@@ -371,7 +384,7 @@ function renderDebts() {
 // ===== Target nabung =====
 $("goalForm").addEventListener("submit", (e) => {
   e.preventDefault();
-  const target = Number($("goalTarget").value);
+  const target = parseMoney($("goalTarget").value);
   if (!target || target <= 0) return;
   state.goals.push({
     id: newId("goal"),
@@ -397,7 +410,7 @@ function renderGoals() {
           </div>
           <div class="progress"><div class="progress-fill" style="width:${pct}%"></div></div>
           <div class="item-actions">
-            <input type="number" min="1" step="1" inputmode="numeric" placeholder="Tambah Rp" id="goal-add-${g.id}">
+            <input class="money-input" type="text" inputmode="numeric" placeholder="Tambah Rp" id="goal-add-${g.id}">
             <button type="button" data-goal-add="${g.id}">Tambah tabungan</button>
             <button type="button" data-goal-delete="${g.id}">Hapus</button>
           </div>
@@ -407,7 +420,7 @@ function renderGoals() {
   document.querySelectorAll("[data-goal-add]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const input = $("goal-add-" + btn.dataset.goalAdd);
-      const amount = Number(input.value);
+      const amount = parseMoney(input.value);
       if (!amount || amount <= 0) return;
       const g = state.goals.find((x) => x.id === btn.dataset.goalAdd);
       if (g) g.saved += amount;
@@ -452,7 +465,7 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
 // ===== Pengingat tagihan rutin =====
 $("billForm").addEventListener("submit", (e) => {
   e.preventDefault();
-  const amount = Number($("billAmount").value);
+  const amount = parseMoney($("billAmount").value);
   const day = Math.min(31, Math.max(1, Number($("billDay").value) || 1));
   if (!amount || amount <= 0) return;
   state.bills.push({

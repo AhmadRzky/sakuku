@@ -42,5 +42,5 @@ Data tersimpan di browser (localStorage), tidak dikirim ke server mana pun.
 - **Web:** buka link GitHub Pages-nya di browser HP atau komputer. Tidak perlu install.
 - **Seperti aplikasi (PWA):** dari browser HP, pilih menu "Tambah ke layar utama" / "Install app". Ikonnya muncul seperti aplikasi dan bisa jalan offline.
 - **File tunggal:** kirim `sakuku.html` lewat WhatsApp atau email, penerima buka file itu di browser.
-- **Excel:** tombol "Export Excel (CSV)" menghasilkan file CSV yang bisa dibuka di Excel atau Google Sheets.
+- **Excel / WPS:** pakai `SakuKu.xlsx`. Isi transaksi di sheet Transaksi, dashboard, diagram, budget, hutang piutang, target nabung, dan tagihan rutin hitung sendiri pakai rumus. Tombol "Export Excel (CSV)" di web menghasilkan file CSV mentah untuk diolah lagi.
 - Data tiap orang tersimpan di browsernya sendiri, tidak terkumpul ke server.

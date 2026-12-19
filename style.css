@@ -105,3 +105,23 @@ footer { color: var(--muted); font-size: 13px; text-align: center; margin-top: 2
 .wallet-form { display: grid; gap: 8px; margin-top: 14px; }
 .wallet-form label { display: grid; gap: 6px; font-size: 13px; font-weight: 600; color: var(--muted); }
 .wallet-form button { font-weight: 700; }
+
+.report { display: none; }
+@media print {
+  body { background: #fff; }
+  .app > *:not(.report) { display: none !important; }
+  .app { max-width: none; padding: 0; }
+  .report { display: block; color: #17211a; font-size: 13px; }
+  .report h1 { font-size: 26px; margin: 0 0 2px; }
+  .report h2 { font-size: 16px; margin: 22px 0 8px; }
+  .report .period { color: #68736b; margin: 0 0 16px; }
+  .report .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .report table { width: 100%; border-collapse: collapse; margin-top: 6px; }
+  .report th, .report td { border: 1px solid #dde5dd; padding: 7px 9px; text-align: left; }
+  .report th { background: #e3f2e9; }
+  .report td.num, .report th.num { text-align: right; }
+  .report .bar-row { grid-template-columns: 110px 1fr auto; }
+  .report .bar-fill { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .report .card { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .report footer { margin-top: 24px; }
+}

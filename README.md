@@ -23,7 +23,7 @@ Data tersimpan di browser (localStorage), tidak dikirim ke server mana pun.
 4. Ringkasan per bulan: total masuk, total keluar, sisa
 5. Grafik pengeluaran per kategori
 6. Riwayat transaksi, bisa dihapus, bisa ganti bulan
-7. Tombol contoh dan export CSV (bisa dibuka di Excel)
+7. Tombol contoh, export Excel (CSV), dan export PDF berupa laporan rapi dengan diagram pengeluaran
 
 ## Fitur versi 2
 

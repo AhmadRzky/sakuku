@@ -530,3 +530,105 @@ function renderBills() {
 }
 
 render();
+
+// ===== Laporan PDF: tampilan seperti aplikasi, ada diagramnya =====
+function buildReport() {
+  const month = monthFilter.value || monthOf(todayISO());
+  const inMonth = transactions.filter((t) => monthOf(t.date) === month);
+  const income = inMonth.filter((t) => t.type === "income").reduce((s, t) => s + t.amount, 0);
+  const expense = inMonth.filter((t) => t.type === "expense").reduce((s, t) => s + t.amount, 0);
+  const period = new Date(month + "-01T00:00:00").toLocaleDateString("id-ID", {
+    month: "long", year: "numeric",
+  });
+
+  const byCategory = {};
+  inMonth.filter((t) => t.type === "expense").forEach((t) => {
+    byCategory[t.category] = (byCategory[t.category] || 0) + t.amount;
+  });
+  const catEntries = Object.entries(byCategory).sort((a, b) => b[1] - a[1]);
+  const catMax = catEntries.length ? catEntries[0][1] : 0;
+  const chartHtml = catEntries.length
+    ? catEntries.map(([cat, total]) =>
+        `<div class="bar-row"><span>${escapeHtml(cat)}</span>` +
+        `<div class="bar-track"><div class="bar-fill" style="width:${Math.round(total / catMax * 100)}%"></div></div>` +
+        `<span>${rupiah(total)}</span></div>`).join("")
+    : "<p>Belum ada pengeluaran bulan ini.</p>";
+
+  const walletRows = state.wallets.map((w) => {
+    const bal = transactions
+      .filter((t) => t.wallet === w)
+      .reduce((s, t) => s + (t.type === "income" ? t.amount : -t.amount), 0);
+    return `<tr><td>${escapeHtml(w)}</td><td class="num">${rupiah(bal)}</td></tr>`;
+  }).join("");
+
+  const sorted = [...inMonth].sort((a, b) => a.date.localeCompare(b.date));
+  const txRows = sorted.length
+    ? sorted.map((t) => `<tr>
+        <td>${prettyDate(t.date)}</td>
+        <td>${t.type === "income" ? "Pemasukan" : "Pengeluaran"}</td>
+        <td>${escapeHtml(t.category)}</td>
+        <td>${escapeHtml(t.wallet)}</td>
+        <td>${escapeHtml(t.note || "-")}</td>
+        <td class="num">${t.type === "income" ? "+" : "-"}${rupiah(t.amount)}</td>
+      </tr>`).join("")
+    : '<tr><td colspan="6">Belum ada transaksi bulan ini.</td></tr>';
+
+  const budgetEntries = Object.entries(state.budgets);
+  const budgetHtml = budgetEntries.length
+    ? `<h2>Budget per kategori</h2><table>
+        <tr><th>Kategori</th><th class="num">Terpakai</th><th class="num">Budget</th><th class="num">Persen</th></tr>
+        ${budgetEntries.map(([cat, limit]) => {
+          const used = byCategory[cat] || 0;
+          const pct = limit > 0 ? Math.round(used / limit * 100) : 0;
+          return `<tr><td>${escapeHtml(cat)}</td><td class="num">${rupiah(used)}</td>` +
+            `<td class="num">${rupiah(limit)}</td><td class="num">${pct}%</td></tr>`;
+        }).join("")}
+      </table>`
+    : "";
+
+  const openDebts = state.debts.filter((d) => !d.paid);
+  const debtHtml = openDebts.length
+    ? `<h2>Hutang dan piutang belum lunas</h2><table>
+        <tr><th>Nama</th><th>Jenis</th><th>Tanggal</th><th class="num">Jumlah</th></tr>
+        ${openDebts.map((d) => `<tr><td>${escapeHtml(d.name)}</td>` +
+          `<td>${d.type === "hutang" ? "Aku hutang" : "Piutang"}</td>` +
+          `<td>${d.due ? prettyDate(d.due) : "-"}</td>` +
+          `<td class="num">${rupiah(d.amount)}</td></tr>`).join("")}
+      </table>`
+    : "";
+
+  const goalHtml = state.goals.length
+    ? `<h2>Target nabung</h2><table>
+        <tr><th>Target</th><th class="num">Terkumpul</th><th class="num">Target jumlah</th><th class="num">Progres</th></tr>
+        ${state.goals.map((g) => `<tr><td>${escapeHtml(g.name)}</td>` +
+          `<td class="num">${rupiah(g.saved)}</td><td class="num">${rupiah(g.target)}</td>` +
+          `<td class="num">${g.target > 0 ? Math.min(100, Math.round(g.saved / g.target * 100)) : 0}%</td></tr>`).join("")}
+      </table>`
+    : "";
+
+  $("report").innerHTML = `
+    <h1>SakuKu</h1>
+    <p class="period">Laporan keuangan ${period}</p>
+    <div class="cards">
+      <article class="card income"><span>Pemasukan</span><strong>${rupiah(income)}</strong></article>
+      <article class="card expense"><span>Pengeluaran</span><strong>${rupiah(expense)}</strong></article>
+      <article class="card balance"><span>Sisa bulan ini</span><strong>${rupiah(income - expense)}</strong></article>
+    </div>
+    <h2>Diagram pengeluaran per kategori</h2>
+    <div class="chart">${chartHtml}</div>
+    <h2>Saldo per dompet</h2>
+    <table><tr><th>Dompet</th><th class="num">Saldo</th></tr>${walletRows}</table>
+    ${budgetHtml}
+    ${debtHtml}
+    ${goalHtml}
+    <h2>Riwayat transaksi</h2>
+    <table>
+      <tr><th>Tanggal</th><th>Jenis</th><th>Kategori</th><th>Dompet</th><th>Catatan</th><th class="num">Jumlah</th></tr>
+      ${txRows}
+    </table>
+    <footer>Dibuat dengan SakuKu, ${prettyDate(todayISO())}.</footer>`;
+}
+$("pdfBtn").addEventListener("click", () => {
+  buildReport();
+  window.print();
+});

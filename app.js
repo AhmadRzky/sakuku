@@ -829,11 +829,11 @@ checkBillNotifications();
 // Isi alamat server perantara setelah deploy Cloudflare Worker,
 // contoh: "https://sakuku-api.namaakun.workers.dev"
 // Kalau terisi, pengguna tidak perlu kunci API sendiri.
-const STRUK_API_URL = "";
-$("geminiKey").value = localStorage.getItem("sakuku-gemini-key") || "";
+const STRUK_API_URL = "https://sakuku-api.ahmadrzky15.workers.dev";
+
 $("receiptBtn").addEventListener("click", async () => {
   const file = $("receiptFile").files[0];
-  const key = $("geminiKey").value.trim();
+  const key = localStorage.getItem("sakuku-gemini-key") || "";
   if (!file) { $("receiptMsg").textContent = "Pilih foto struknya dulu."; return; }
   if (!STRUK_API_URL && !key) { $("receiptMsg").textContent = "Isi kunci API Gemini dulu. Gratis di aistudio.google.com."; return; }
   if (key) localStorage.setItem("sakuku-gemini-key", key);

@@ -1,5 +1,5 @@
-const CACHE = "sakuku-v6";
-const FILES = ["./", "./index.html", "./style.css?v=6", "./app.js?v=6", "./manifest.webmanifest", "./icon.svg"];
+const CACHE = "sakuku-v7";
+const FILES = ["./", "./index.html", "./style.css?v=7", "./app.js?v=7", "./manifest.webmanifest", "./icon.svg"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
 });

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SakuKu — Pencatat Keuangan</title>
-  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="stylesheet" href="style.css?v=7">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg">
   <meta name="theme-color" content="#1d7a4f">
@@ -53,11 +53,8 @@
         <button class="primary" id="txSubmit" type="submit">Simpan catatan</button>
         <button id="txCancelEdit" type="button" hidden>Batal edit</button>
         <div class="receipt-box">
-          <label>Foto struk dibaca AI (pakai kunci Gemini gratis kamu)
+          <label>Foto struk dibaca AI (tinggal pakai, tanpa kunci)
             <input id="receiptFile" type="file" accept="image/*">
-          </label>
-          <label>Kunci API Gemini (tersimpan di HP ini saja)
-            <input id="geminiKey" type="password" placeholder="Tempel kunci API di sini" autocomplete="off">
           </label>
           <button id="receiptBtn" type="button">Baca struk pakai AI</button>
           <p id="receiptMsg" class="msg" role="status"></p>
@@ -206,6 +203,6 @@
     <footer>Data tersimpan di browser ini saja, tidak dikirim ke mana-mana.</footer>
     <section id="report" class="report" aria-hidden="true"></section>
   </main>
-  <script src="app.js?v=6"></script>
+  <script src="app.js?v=7"></script>
 </body>
 </html>

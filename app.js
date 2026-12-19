@@ -24,7 +24,7 @@ const categorySelect = $("category");
 
 // ===== Bantu =====
 function load() {
-  const empty = { transactions: [], budgets: {}, debts: [], goals: [], wallets: [...DEFAULT_WALLETS] };
+  const empty = { transactions: [], budgets: {}, debts: [], goals: [], bills: [], wallets: [...DEFAULT_WALLETS] };
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
@@ -34,6 +34,7 @@ function load() {
         budgets: parsed.budgets && typeof parsed.budgets === "object" ? parsed.budgets : {},
         debts: Array.isArray(parsed.debts) ? parsed.debts : [],
         goals: Array.isArray(parsed.goals) ? parsed.goals : [],
+        bills: Array.isArray(parsed.bills) ? parsed.bills : [],
         wallets: Array.isArray(parsed.wallets) && parsed.wallets.length
           ? parsed.wallets : [...DEFAULT_WALLETS],
       };
@@ -163,6 +164,12 @@ function fillWallets() {
     .map((w) => `<option>${escapeHtml(w)}</option>`)
     .join("");
   if (state.wallets.includes(current)) select.value = current;
+  const billSelect = $("billWallet");
+  if (billSelect) {
+    const billCurrent = billSelect.value;
+    billSelect.innerHTML = select.innerHTML;
+    if (state.wallets.includes(billCurrent)) billSelect.value = billCurrent;
+  }
 }
 
 function render() {
@@ -236,6 +243,7 @@ function render() {
   renderBudgets(inMonth);
   renderDebts();
   renderGoals();
+  renderBills();
 }
 
 // ===== Mulai =====
@@ -440,3 +448,85 @@ render();
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
   navigator.serviceWorker.register("sw.js").catch(() => {});
 }
+
+// ===== Pengingat tagihan rutin =====
+$("billForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const amount = Number($("billAmount").value);
+  const day = Math.min(31, Math.max(1, Number($("billDay").value) || 1));
+  if (!amount || amount <= 0) return;
+  state.bills.push({
+    id: newId("bill"),
+    name: $("billName").value.trim(),
+    amount,
+    day,
+    wallet: $("billWallet").value,
+    lastPaidMonth: "",
+  });
+  save();
+  $("billName").value = "";
+  $("billAmount").value = "";
+  $("billDay").value = "";
+  render();
+});
+function renderBills() {
+  const now = new Date();
+  const thisMonth = monthOf(todayISO());
+  const todayDay = now.getDate();
+  const sorted = [...state.bills].sort((a, b) => a.day - b.day);
+  $("billList").innerHTML = sorted.length
+    ? sorted.map((b) => {
+        const paid = b.lastPaidMonth === thisMonth;
+        const overdue = !paid && todayDay > b.day;
+        const dueSoon = !paid && !overdue && b.day - todayDay <= 3;
+        const badge = paid
+          ? '<span class="badge">Sudah dibayar</span>'
+          : overdue
+            ? '<span class="badge over">Lewat jatuh tempo</span>'
+            : dueSoon
+              ? '<span class="badge warn">Sebentar lagi</span>'
+              : '<span class="badge warn">Belum dibayar</span>';
+        return `<div class="feature-item">
+          <div class="feature-head">
+            <div><strong>${escapeHtml(b.name)}</strong>
+            <small>Jatuh tempo tiap tanggal ${b.day} · dari ${escapeHtml(b.wallet)}</small></div>
+            ${badge}
+          </div>
+          <div class="feature-head">
+            <strong>${rupiah(b.amount)}</strong>
+            <div class="item-actions">
+              ${paid ? "" : `<button type="button" data-bill-pay="${b.id}">Sudah bayar</button>`}
+              <button type="button" data-bill-delete="${b.id}">Hapus</button>
+            </div>
+          </div>
+        </div>`;
+      }).join("")
+    : '<p class="empty">Belum ada tagihan rutin. Contoh: Listrik Rp120.000, jatuh tempo tanggal 10.</p>';
+  document.querySelectorAll("[data-bill-pay]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const b = state.bills.find((x) => x.id === btn.dataset.billPay);
+      if (!b) return;
+      b.lastPaidMonth = monthOf(todayISO());
+      transactions.push({
+        id: newId("tx"),
+        type: "expense",
+        amount: b.amount,
+        category: "Tagihan",
+        wallet: b.wallet,
+        date: todayISO(),
+        note: "Bayar " + b.name,
+      });
+      save();
+      render();
+    });
+  });
+  document.querySelectorAll("[data-bill-delete]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.bills = state.bills.filter((x) => x.id !== btn.dataset.billDelete);
+      save();
+      render();
+    });
+  });
+}
+
+render();

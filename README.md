@@ -1,6 +1,6 @@
 # Pencatat Keuangan
 
-Project coding pertama: aplikasi web pencatat keuangan pribadi.
+Aplikasi web pencatat keuangan pribadi.
 Catat pemasukan dan pengeluaran, lihat ringkasan bulanan, saldo per dompet,
 dan grafik pengeluaran per kategori.
 
@@ -30,10 +30,10 @@ Data tersimpan di browser (localStorage), tidak dikirim ke server mana pun.
 8. Budget per kategori, dengan tanda Aman, Hampir habis (80%), dan Lewat budget
 9. Catatan hutang dan piutang: nama orang, jumlah, tanggal bayar, catatan, tandai lunas
 10. Target nabung: buat target, tambah tabungan, lihat progres dan kekurangannya
+11. Pengingat tagihan rutin: nama, jumlah, tanggal jatuh tempo, tombol sudah bayar yang otomatis mencatat pengeluaran
 
 ## Rencana fitur berikutnya
 
-- Pengingat tagihan rutin
 - Foto struk dibaca AI, isi otomatis
 - Edit transaksi yang sudah tersimpan
 

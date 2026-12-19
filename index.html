@@ -13,7 +13,7 @@
   <main class="app">
     <header>
       <div>
-        <p class="eyebrow">Project pertamaku</p>
+        <p class="eyebrow">Aplikasi keuangan pribadi</p>
         <h1>Pencatat Keuangan</h1>
         <p class="sub">Catat uang masuk dan keluar. Simpel, cepat, jelas.</p>
       </div>
@@ -108,6 +108,25 @@
           <button class="primary" type="submit">Simpan catatan</button>
           <p id="debtSummary" class="summary-line"></p>
           <div id="debtList" class="feature-list"></div>
+        </form>
+
+
+        <form id="billForm" class="panel">
+          <h2>Pengingat tagihan rutin</h2>
+          <label>Nama tagihan
+            <input id="billName" type="text" maxlength="60" placeholder="Contoh: Listrik, pulsa, internet" required>
+          </label>
+          <label>Jumlah kira-kira (Rp)
+            <input id="billAmount" type="number" min="1" step="1" inputmode="numeric" placeholder="120000" required>
+          </label>
+          <label>Jatuh tempo tiap tanggal
+            <input id="billDay" type="number" min="1" max="31" step="1" inputmode="numeric" placeholder="10" required>
+          </label>
+          <label>Bayar dari dompet
+            <select id="billWallet"></select>
+          </label>
+          <button class="primary" type="submit">Simpan tagihan</button>
+          <div id="billList" class="feature-list"></div>
         </form>
 
         <form id="goalForm" class="panel">

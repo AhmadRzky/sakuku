@@ -825,14 +825,18 @@ $("notifBtn").addEventListener("click", async () => {
 });
 checkBillNotifications();
 
-// ===== Foto struk dibaca AI (Gemini, kunci milik pengguna) =====
+// ===== Foto struk dibaca AI =====
+// Isi alamat server perantara setelah deploy Cloudflare Worker,
+// contoh: "https://sakuku-api.namaakun.workers.dev"
+// Kalau terisi, pengguna tidak perlu kunci API sendiri.
+const STRUK_API_URL = "";
 $("geminiKey").value = localStorage.getItem("sakuku-gemini-key") || "";
 $("receiptBtn").addEventListener("click", async () => {
   const file = $("receiptFile").files[0];
   const key = $("geminiKey").value.trim();
   if (!file) { $("receiptMsg").textContent = "Pilih foto struknya dulu."; return; }
-  if (!key) { $("receiptMsg").textContent = "Isi kunci API Gemini dulu. Gratis di aistudio.google.com."; return; }
-  localStorage.setItem("sakuku-gemini-key", key);
+  if (!STRUK_API_URL && !key) { $("receiptMsg").textContent = "Isi kunci API Gemini dulu. Gratis di aistudio.google.com."; return; }
+  if (key) localStorage.setItem("sakuku-gemini-key", key);
   $("receiptMsg").textContent = "AI lagi baca struknya...";
   try {
     const base64 = await new Promise((resolve, reject) => {
@@ -841,26 +845,38 @@ $("receiptBtn").addEventListener("click", async () => {
       reader.onerror = reject;
       reader.readAsDataURL(file);
     });
-    const prompt = "Baca struk belanja ini. Balas HANYA JSON tanpa markdown: " +
-      '{"total": angka total bayar dalam rupiah tanpa titik, ' +
-      '"toko": "nama toko atau kosong", ' +
-      '"kategori": "salah satu dari Makan, Transport, Belanja, Tagihan, Hiburan, Kesehatan, Lain-lain"}';
-    const resp = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
-      {
+    let parsed;
+    if (STRUK_API_URL) {
+      const resp = await fetch(STRUK_API_URL + "/struk", {
         method: "POST",
-        headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-        body: JSON.stringify({
-          contents: [{ parts: [
-            { text: prompt },
-            { inline_data: { mime_type: file.type || "image/jpeg", data: base64 } },
-          ] }],
-        }),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ image: base64, mime: file.type || "image/jpeg" }),
       });
-    if (!resp.ok) throw new Error("API " + resp.status);
-    const data = await resp.json();
-    const text = data.candidates[0].content.parts.map((p) => p.text || "").join("");
-    const parsed = JSON.parse(text.replace(/```json|```/g, "").trim());
+      const data = await resp.json().catch(() => ({}));
+      if (!resp.ok) throw new Error(data.error || ("server " + resp.status));
+      parsed = data;
+    } else {
+      const prompt = "Baca struk belanja ini. Balas HANYA JSON tanpa markdown: " +
+        '{"total": angka total bayar dalam rupiah tanpa titik, ' +
+        '"toko": "nama toko atau kosong", ' +
+        '"kategori": "salah satu dari Makan, Transport, Belanja, Tagihan, Hiburan, Kesehatan, Lain-lain"}';
+      const resp = await fetch(
+        "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+          body: JSON.stringify({
+            contents: [{ parts: [
+              { text: prompt },
+              { inline_data: { mime_type: file.type || "image/jpeg", data: base64 } },
+            ] }],
+          }),
+        });
+      if (!resp.ok) throw new Error("API " + resp.status);
+      const data = await resp.json();
+      const text = data.candidates[0].content.parts.map((p) => p.text || "").join("");
+      parsed = JSON.parse(text.replace(/```json|```/g, "").trim());
+    }
     currentType = "expense";
     document.querySelectorAll("#txForm .segmented button").forEach((b) =>
       b.classList.toggle("active", b.dataset.type === "expense"));

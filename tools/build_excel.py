@@ -8,7 +8,7 @@ from datetime import date
 from openpyxl import Workbook
 from openpyxl.chart import BarChart, Reference
 from openpyxl.formatting.rule import CellIsRule, DataBarRule
-from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
+from openpyxl.styles import Alignment, Border, Font, PatternFill, Protection, Side
 from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.datavalidation import DataValidation
 
@@ -76,7 +76,9 @@ for i, h in enumerate(headers, start=1):
     tx.cell(row=1, column=i, value=h)
 style_header(tx, 1, len(headers))
 tx.row_dimensions[1].height = 24
-widths(tx, {"A": 14, "B": 15, "C": 15, "D": 15, "E": 17, "F": 34})
+widths(tx, {"A": 13, "B": 14, "C": 14, "D": 14, "E": 16, "F": 26})
+tx.sheet_view.zoomScale = 100
+tx.sheet_view.showGridLines = False
 tx.freeze_panes = "A2"
 tx.auto_filter.ref = f"A1:F{ROWS + 1}"
 tx.sheet_properties.tabColor = GREEN
@@ -112,90 +114,100 @@ tx.conditional_formatting.add(
     CellIsRule(operator="greaterThan", formula=["0"],
                font=Font(color=INK, bold=True)))
 
-# ---------- Dashboard ----------
+# ---------- Dashboard (satu kolom, enak di HP) ----------
 dash = wb.create_sheet("Dashboard", 0)
 dash.sheet_properties.tabColor = GREEN
-widths(dash, {"A": 22, "B": 22, "C": 22, "D": 22, "E": 22, "F": 22})
-dash.merge_cells("A1:F1")
+dash.sheet_view.showGridLines = False
+dash.sheet_view.zoomScale = 115
+widths(dash, {"A": 24, "B": 24})
+dash.merge_cells("A1:B1")
 dash["A1"] = "SakuKu"
 dash["A1"].font = title_font
-dash.merge_cells("A2:F2")
-dash["A2"] = "Pencatat keuangan pribadi. Isi transaksi di sheet Transaksi, sisanya hitung sendiri."
+dash.merge_cells("A2:B2")
+dash["A2"] = "Isi di sheet Transaksi, dashboard hitung sendiri."
 dash["A2"].font = Font(name="Calibri", size=11, color=MUTED)
-dash["A4"] = "Bulan laporan (isi tanggal apa saja di bulan itu):"
-dash["A4"].font = label_font
-dash.merge_cells("A4:C4")
-dash["D4"] = date(today.year, today.month, 1)
-dash["D4"].number_format = "MMMM YYYY"
-dash["D4"].font = Font(name="Calibri", size=12, bold=True, color=GREEN)
-dash["D4"].alignment = Alignment(horizontal="center")
-dash["D4"].fill = PatternFill("solid", fgColor=GREEN_SOFT)
-dash["D4"].border = border
+dash["A2"].alignment = Alignment(wrap_text=True)
+dash.row_dimensions[2].height = 30
+dash["A3"] = "Bulan laporan:"
+dash["A3"].font = label_font
+dash["B3"] = date(today.year, today.month, 1)
+dash["B3"].number_format = "MMMM YYYY"
+dash["B3"].font = Font(name="Calibri", size=12, bold=True, color=GREEN)
+dash["B3"].alignment = Alignment(horizontal="center")
+dash["B3"].fill = PatternFill("solid", fgColor=GREEN_SOFT)
+dash["B3"].border = border
+dash["B3"].protection = Protection(locked=False)
 
-# Kartu ringkasan: pemasukan, pengeluaran, sisa bulan terpilih
-month_start = "DATE(YEAR($D$4),MONTH($D$4),1)"
-month_end = "DATE(YEAR($D$4),MONTH($D$4)+1,1)"
+month_start = "DATE(YEAR($B$3),MONTH($B$3),1)"
+month_end = "DATE(YEAR($B$3),MONTH($B$3)+1,1)"
 cards = [
     ("Pemasukan", "Pemasukan", GREEN_SOFT),
     ("Pengeluaran", "Pengeluaran", RED_SOFT),
     ("Sisa bulan ini", None, AMBER_SOFT),
 ]
-for i, (label, kind, fill) in enumerate(cards):
-    col = get_column_letter(1 + i * 2)
-    col2 = get_column_letter(2 + i * 2)
-    dash.merge_cells(f"{col}6:{col2}6")
-    dash.merge_cells(f"{col}7:{col2}7")
-    lab = dash[f"{col}6"]
+card_value_rows = []
+row = 5
+for label, kind, fill in cards:
+    dash.merge_cells(f"A{row}:B{row}")
+    lab = dash[f"A{row}"]
     lab.value = label
     lab.font = label_font
-    val = dash[f"{col}7"]
+    lab.alignment = Alignment(horizontal="center")
+    dash.merge_cells(f"A{row + 1}:B{row + 1}")
+    val = dash[f"A{row + 1}"]
     if kind:
         val.value = (f'=SUMIFS(Transaksi!$E:$E,Transaksi!$B:$B,"{kind}",'
                      f'Transaksi!$A:$A,">="&{month_start},Transaksi!$A:$A,"<"&{month_end})')
     else:
-        val.value = "=A7-C7"
+        val.value = f"=A{card_value_rows[0]}-A{card_value_rows[1]}"
     val.number_format = RP
-    val.font = big_font
-    for r in (6, 7):
-        for cc in (col, col2):
+    val.font = Font(name="Calibri", size=18, bold=True, color=INK)
+    val.alignment = Alignment(horizontal="center", vertical="center")
+    dash.row_dimensions[row + 1].height = 32
+    for r in (row, row + 1):
+        for cc in ("A", "B"):
             dash[f"{cc}{r}"].fill = PatternFill("solid", fgColor=fill)
             dash[f"{cc}{r}"].border = border
-            dash[f"{cc}{r}"].alignment = Alignment(horizontal="center", vertical="center")
-dash.row_dimensions[7].height = 30
+    card_value_rows.append(row + 1)
+    row += 3
 
-# Tabel bantu diagram: pengeluaran per kategori bulan terpilih
-dash["A9"] = "Pengeluaran per kategori"
-dash["A9"].font = Font(name="Calibri", size=13, bold=True, color=INK)
-dash["A10"] = "Kategori"
-dash["B10"] = "Jumlah"
-style_header(dash, 10, 2)
-for i, cat in enumerate(EXPENSE_CATS, start=11):
-    dash.cell(row=i, column=1, value=cat).border = border
-    c = dash.cell(row=i, column=2)
+cat_title_row = row
+dash.cell(row=cat_title_row, column=1, value="Pengeluaran per kategori").font = \
+    Font(name="Calibri", size=13, bold=True, color=INK)
+dash.merge_cells(f"A{cat_title_row}:B{cat_title_row}")
+head_row = cat_title_row + 1
+dash.cell(row=head_row, column=1, value="Kategori")
+dash.cell(row=head_row, column=2, value="Jumlah")
+style_header(dash, head_row, 2)
+for i, cat in enumerate(EXPENSE_CATS):
+    r = head_row + 1 + i
+    dash.cell(row=r, column=1, value=cat).border = border
+    c = dash.cell(row=r, column=2)
     c.value = (f'=SUMIFS(Transaksi!$E:$E,Transaksi!$B:$B,"Pengeluaran",'
-               f'Transaksi!$C:$C,$A{i},Transaksi!$A:$A,">="&{month_start},'
+               f'Transaksi!$C:$C,$A{r},Transaksi!$A:$A,">="&{month_start},'
                f'Transaksi!$A:$A,"<"&{month_end})')
     c.number_format = RP
     c.border = border
-last_cat_row = 10 + len(EXPENSE_CATS)
+last_cat_row = head_row + len(EXPENSE_CATS)
+CAT_FIRST_ROW = head_row + 1
 
 chart = BarChart()
 chart.type = "col"
 chart.title = "Diagram pengeluaran per kategori"
 chart.legend = None
-chart.height = 7
-chart.width = 13
-data = Reference(dash, min_col=2, min_row=10, max_row=last_cat_row)
-cats = Reference(dash, min_col=1, min_row=11, max_row=last_cat_row)
+chart.height = 6.5
+chart.width = 11
+data = Reference(dash, min_col=2, min_row=head_row, max_row=last_cat_row)
+cats = Reference(dash, min_col=1, min_row=CAT_FIRST_ROW, max_row=last_cat_row)
 chart.add_data(data, titles_from_data=True)
 chart.set_categories(cats)
-chart.dataLabels = None
-dash.add_chart(chart, "D9")
+chart_row = last_cat_row + 2
+dash.add_chart(chart, f"A{chart_row}")
 
-# Saldo per dompet (semua waktu)
-wallet_start = last_cat_row + 2
+wallet_start = chart_row + 16
 dash.cell(row=wallet_start, column=1, value="Saldo per dompet").font = \
     Font(name="Calibri", size=13, bold=True, color=INK)
+dash.merge_cells(f"A{wallet_start}:B{wallet_start}")
 dash.cell(row=wallet_start + 1, column=1, value="Dompet")
 dash.cell(row=wallet_start + 1, column=2, value="Saldo")
 style_header(dash, wallet_start + 1, 2)
@@ -210,11 +222,14 @@ for i, w in enumerate(WALLETS):
 dash.conditional_formatting.add(
     f"B{wallet_start + 2}:B{wallet_start + 1 + len(WALLETS)}",
     CellIsRule(operator="lessThan", formula=["0"], font=Font(color=RED, bold=True)))
+dash.protection.sheet = True
+dash.protection.enable()
 dash.sheet_properties.pageSetUpPr.fitToPage = True
-dash.page_setup.orientation = "landscape"
+dash.page_setup.orientation = "portrait"
+dash.page_setup.paperSize = dash.PAPERSIZE_A4
 dash.page_setup.fitToWidth = 1
-dash.page_setup.fitToHeight = 1
-dash.print_title_rows = "1:2"
+dash.page_setup.fitToHeight = 0
+dash.print_area = f"A1:B{wallet_start + 1 + len(WALLETS)}"
 
 # ---------- Budget ----------
 budget = wb.create_sheet("Budget")
@@ -231,7 +246,7 @@ for i, cat in enumerate(EXPENSE_CATS, start=3):
     b.number_format = RP
     b.border = border
     used = budget.cell(row=i, column=3)
-    used.value = f"=Dashboard!B{10 + (i - 2)}"
+    used.value = f"=Dashboard!B{CAT_FIRST_ROW + (i - 3)}"
     used.number_format = RP
     used.border = border
     pct = budget.cell(row=i, column=4)

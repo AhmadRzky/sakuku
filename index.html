@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SakuKu — Pencatat Keuangan</title>
-  <link rel="stylesheet" href="style.css?v=5">
+  <link rel="stylesheet" href="style.css?v=6">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.svg">
   <meta name="theme-color" content="#1d7a4f">
@@ -50,7 +50,18 @@
         <label>Catatan
           <input id="note" type="text" maxlength="80" placeholder="Contoh: nasi padang">
         </label>
-        <button class="primary" type="submit">Simpan catatan</button>
+        <button class="primary" id="txSubmit" type="submit">Simpan catatan</button>
+        <button id="txCancelEdit" type="button" hidden>Batal edit</button>
+        <div class="receipt-box">
+          <label>Foto struk dibaca AI (pakai kunci Gemini gratis kamu)
+            <input id="receiptFile" type="file" accept="image/*">
+          </label>
+          <label>Kunci API Gemini (tersimpan di HP ini saja)
+            <input id="geminiKey" type="password" placeholder="Tempel kunci API di sini" autocomplete="off">
+          </label>
+          <button id="receiptBtn" type="button">Baca struk pakai AI</button>
+          <p id="receiptMsg" class="msg" role="status"></p>
+        </div>
         <p id="formMsg" class="msg" role="status"></p>
       </form>
 
@@ -156,9 +167,45 @@
       <p id="emptyState" class="empty">Belum ada catatan bulan ini. Catat transaksi pertamamu di form di atas, atau pencet "Isi contoh" buat lihat tampilannya.</p>
     </section>
 
+
+    <section class="panel" id="settingsPanel">
+      <h2>Pengaturan dan data</h2>
+      <div class="actions settings-actions">
+        <button id="darkBtn" type="button">Mode gelap</button>
+        <button id="notifBtn" type="button">Nyalakan pengingat tagihan</button>
+        <button id="backupBtn" type="button">Backup data</button>
+        <label class="file-btn">Pulihkan backup
+          <input id="restoreFile" type="file" accept="application/json" hidden>
+        </label>
+      </div>
+      <form id="pinForm" class="pin-form">
+        <label>Kunci PIN (4-6 angka, kosongkan lalu simpan untuk mematikan)
+          <input id="pinInput" type="password" inputmode="numeric" maxlength="6" placeholder="Contoh: 1234" autocomplete="off">
+        </label>
+        <button type="submit">Simpan PIN</button>
+      </form>
+      <p id="settingsMsg" class="msg" role="status"></p>
+      <h2>Laporan tahunan</h2>
+      <label>Tahun
+        <input id="yearInput" type="number" min="2000" max="2100" step="1">
+      </label>
+      <div id="annualReport" class="annual"></div>
+    </section>
+
+    <div id="pinLock" class="pin-lock" hidden>
+      <form id="pinUnlockForm" class="panel pin-card">
+        <h2>SakuKu terkunci</h2>
+        <label>Masukkan PIN
+          <input id="pinUnlock" type="password" inputmode="numeric" maxlength="6" autocomplete="off">
+        </label>
+        <button class="primary" type="submit">Buka</button>
+        <p id="pinMsg" class="msg" role="status"></p>
+      </form>
+    </div>
+
     <footer>Data tersimpan di browser ini saja, tidak dikirim ke mana-mana.</footer>
     <section id="report" class="report" aria-hidden="true"></section>
   </main>
-  <script src="app.js?v=5"></script>
+  <script src="app.js?v=6"></script>
 </body>
 </html>

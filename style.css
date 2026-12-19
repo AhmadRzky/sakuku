@@ -141,3 +141,25 @@ body { overflow-x: hidden; }
   .panel { padding: 14px; }
   .card strong { font-size: 14px; }
 }
+
+.receipt-box { border-top: 1px dashed #cfd8cf; padding-top: 12px; display: grid; gap: 10px; }
+.settings-actions { flex-wrap: wrap; }
+.file-btn { border: 1px solid #cfd8cf; border-radius: 10px; padding: 9px 12px; cursor: pointer; font-weight: 600; }
+.pin-form { display: grid; gap: 10px; margin: 14px 0; }
+.annual { margin-top: 10px; display: grid; gap: 6px; }
+.annual-row { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid #e6ece6; padding: 6px 0; }
+.pin-lock { position: fixed; inset: 0; background: rgba(10, 20, 14, .72); display: grid; place-items: center; z-index: 50; padding: 16px; }
+.pin-lock[hidden] { display: none; }
+.pin-card { width: min(340px, 100%); display: grid; gap: 12px; }
+.edit-btn { border: 1px solid #cfd8cf; background: transparent; border-radius: 8px; padding: 4px 8px; cursor: pointer; }
+
+body.dark { background: #101613; color: #e8efe9; }
+body.dark .panel, body.dark .card { background: #1a221c; border-color: #2c3830; color: #e8efe9; }
+body.dark input, body.dark select, body.dark button { background: #232d26; color: #e8efe9; border-color: #3a4740; }
+body.dark .primary { background: #2e9e66; color: #fff; }
+body.dark .sub, body.dark .empty, body.dark small, body.dark footer { color: #a9b8ad; }
+body.dark .card.income { background: #173526; }
+body.dark .card.expense { background: #3a1f1f; }
+body.dark .card.balance { background: #38301c; }
+body.dark .bar-track { background: #2c3830; }
+body.dark .annual-row { border-color: #2c3830; }

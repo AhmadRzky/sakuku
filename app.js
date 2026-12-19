@@ -16,6 +16,7 @@ transactions.forEach((t) => {
 });
 let currentType = "expense";
 let currentDebtType = "hutang";
+let editingId = null;
 
 // ===== Elemen =====
 const $ = (id) => document.getElementById(id);
@@ -112,15 +113,26 @@ $("txForm").addEventListener("submit", (e) => {
   e.preventDefault();
   const amount = parseMoney($("amount").value);
   if (!amount || amount <= 0) return;
-  transactions.push({
-    id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+  const data = {
     type: currentType,
     amount,
     category: categorySelect.value,
     wallet: $("wallet").value,
     date: $("date").value || todayISO(),
     note: $("note").value.trim(),
-  });
+  };
+  if (editingId) {
+    const t = transactions.find((x) => x.id === editingId);
+    if (t) Object.assign(t, data);
+    editingId = null;
+    $("txSubmit").textContent = "Simpan catatan";
+    $("txCancelEdit").hidden = true;
+  } else {
+    transactions.push({
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+      ...data,
+    });
+  }
   save();
   monthFilter.value = monthOf($("date").value || todayISO());
   $("amount").value = "";
@@ -233,6 +245,7 @@ function render() {
       </div>
       <div class="tx-side">
         <span class="amount ${t.type}">${t.type === "income" ? "+" : "-"}${rupiah(t.amount)}</span>
+        <button class="edit-btn" data-edit="${t.id}" type="button">Edit</button>
         <button class="delete" data-delete="${t.id}" title="Hapus" aria-label="Hapus catatan">×</button>
       </div>
     </div>`).join("");
@@ -243,6 +256,10 @@ function render() {
       save();
       render();
     });
+  });
+
+  document.querySelectorAll("[data-edit]").forEach((btn) => {
+    btn.addEventListener("click", () => startEdit(btn.dataset.edit));
   });
 
   document.querySelectorAll("[data-wallet-delete]").forEach((btn) => {
@@ -257,6 +274,7 @@ function render() {
   renderDebts();
   renderGoals();
   renderBills();
+  renderAnnual();
 }
 
 // ===== Mulai =====
@@ -645,3 +663,217 @@ $("pdfBtn").addEventListener("click", () => {
   buildReport();
   window.print();
 });
+
+// ===== Edit transaksi =====
+function startEdit(id) {
+  const t = transactions.find((x) => x.id === id);
+  if (!t) return;
+  editingId = id;
+  currentType = t.type;
+  document.querySelectorAll("#txForm .segmented button").forEach((b) =>
+    b.classList.toggle("active", b.dataset.type === t.type));
+  fillCategories();
+  if (!CATEGORIES[t.type].includes(t.category)) {
+    categorySelect.innerHTML += `<option>${escapeHtml(t.category)}</option>`;
+  }
+  categorySelect.value = t.category;
+  $("wallet").value = t.wallet;
+  $("amount").value = Number(t.amount).toLocaleString("id-ID");
+  $("date").value = t.date;
+  $("note").value = t.note || "";
+  $("txSubmit").textContent = "Simpan perubahan";
+  $("txCancelEdit").hidden = false;
+  $("formMsg").textContent = "Mode edit: ubah lalu pencet Simpan perubahan.";
+  document.getElementById("txForm").scrollIntoView({ behavior: "smooth" });
+}
+$("txCancelEdit").addEventListener("click", () => {
+  editingId = null;
+  $("txSubmit").textContent = "Simpan catatan";
+  $("txCancelEdit").hidden = true;
+  $("amount").value = "";
+  $("note").value = "";
+  $("formMsg").textContent = "";
+});
+
+// ===== Mode gelap =====
+if (localStorage.getItem("sakuku-dark") === "1") document.body.classList.add("dark");
+$("darkBtn").addEventListener("click", () => {
+  const on = document.body.classList.toggle("dark");
+  localStorage.setItem("sakuku-dark", on ? "1" : "0");
+  $("settingsMsg").textContent = on ? "Mode gelap nyala." : "Mode terang nyala.";
+});
+
+// ===== Backup dan pulihkan =====
+$("backupBtn").addEventListener("click", () => {
+  save();
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)],
+    { type: "application/json" }));
+  a.download = "backup-sakuku-" + todayISO() + ".json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+  $("settingsMsg").textContent = "Backup terdownload. Simpan file itu baik-baik.";
+});
+$("restoreFile").addEventListener("change", async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    const parsed = JSON.parse(await file.text());
+    if (!Array.isArray(parsed.transactions)) throw new Error("format salah");
+    state = {
+      transactions: parsed.transactions,
+      budgets: parsed.budgets || {},
+      debts: parsed.debts || [],
+      goals: parsed.goals || [],
+      bills: parsed.bills || [],
+      wallets: Array.isArray(parsed.wallets) && parsed.wallets.length
+        ? parsed.wallets : [...DEFAULT_WALLETS],
+    };
+    transactions = state.transactions;
+    save();
+    render();
+    $("settingsMsg").textContent = "Backup berhasil dipulihkan.";
+  } catch {
+    $("settingsMsg").textContent = "File backup tidak terbaca. Pastikan file backup SakuKu.";
+  }
+  e.target.value = "";
+});
+
+// ===== Kunci PIN =====
+$("pinForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const pin = $("pinInput").value.trim();
+  if (!pin) {
+    localStorage.removeItem("sakuku-pin");
+    $("settingsMsg").textContent = "Kunci PIN dimatikan.";
+  } else if (/^\d{4,6}$/.test(pin)) {
+    localStorage.setItem("sakuku-pin", pin);
+    $("settingsMsg").textContent = "Kunci PIN disimpan. Ingat PIN-nya ya.";
+  } else {
+    $("settingsMsg").textContent = "PIN harus 4 sampai 6 angka.";
+    return;
+  }
+  $("pinInput").value = "";
+});
+if (localStorage.getItem("sakuku-pin")) $("pinLock").hidden = false;
+$("pinUnlockForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  if ($("pinUnlock").value === localStorage.getItem("sakuku-pin")) {
+    $("pinLock").hidden = true;
+    $("pinUnlock").value = "";
+    $("pinMsg").textContent = "";
+  } else {
+    $("pinMsg").textContent = "PIN salah, coba lagi.";
+  }
+});
+
+// ===== Laporan tahunan =====
+$("yearInput").value = new Date().getFullYear();
+$("yearInput").addEventListener("change", renderAnnual);
+function renderAnnual() {
+  const year = String($("yearInput").value || new Date().getFullYear());
+  const inYear = transactions.filter((t) => t.date.startsWith(year + "-"));
+  const income = inYear.filter((t) => t.type === "income").reduce((s, t) => s + t.amount, 0);
+  const expense = inYear.filter((t) => t.type === "expense").reduce((s, t) => s + t.amount, 0);
+  const perMonth = Array.from({ length: 12 }, (_, i) => {
+    const m = year + "-" + String(i + 1).padStart(2, "0");
+    return inYear.filter((t) => t.type === "expense" && monthOf(t.date) === m)
+      .reduce((s, t) => s + t.amount, 0);
+  });
+  const maxIdx = perMonth.indexOf(Math.max(...perMonth));
+  const monthName = new Date(year, maxIdx, 1).toLocaleDateString("id-ID", { month: "long" });
+  $("annualReport").innerHTML =
+    `<div class="annual-row"><span>Total pemasukan ${year}</span><strong>${rupiah(income)}</strong></div>` +
+    `<div class="annual-row"><span>Total pengeluaran ${year}</span><strong>${rupiah(expense)}</strong></div>` +
+    `<div class="annual-row"><span>Sisa ${year}</span><strong>${rupiah(income - expense)}</strong></div>` +
+    (expense > 0
+      ? `<div class="annual-row"><span>Bulan paling boros</span><strong>${monthName} · ${rupiah(perMonth[maxIdx])}</strong></div>`
+      : `<div class="annual-row"><span>Belum ada pengeluaran tahun ${year}.</span></div>`);
+}
+
+// ===== Pengingat tagihan (notifikasi browser) =====
+function checkBillNotifications() {
+  if (!("Notification" in window) || Notification.permission !== "granted") return;
+  const now = new Date();
+  const thisMonth = monthOf(todayISO());
+  state.bills.forEach((b) => {
+    if (b.lastPaidMonth === thisMonth) return;
+    const diff = b.day - now.getDate();
+    if (diff === 1 || diff === 0 || diff < 0) {
+      const key = "sakuku-notif-" + b.id + "-" + thisMonth + "-" + now.getDate();
+      if (localStorage.getItem(key)) return;
+      localStorage.setItem(key, "1");
+      const when = diff === 1 ? "besok" : diff === 0 ? "hari ini" : "sudah lewat";
+      new Notification("SakuKu: tagihan " + b.name, {
+        body: `${rupiah(b.amount)} jatuh tempo ${when} (tanggal ${b.day}).`,
+      });
+    }
+  });
+}
+$("notifBtn").addEventListener("click", async () => {
+  if (!("Notification" in window)) {
+    $("settingsMsg").textContent = "Browser ini tidak mendukung notifikasi.";
+    return;
+  }
+  const perm = await Notification.requestPermission();
+  if (perm === "granted") {
+    $("settingsMsg").textContent = "Pengingat tagihan nyala. Notifikasi muncul saat SakuKu dibuka menjelang jatuh tempo.";
+    checkBillNotifications();
+  } else {
+    $("settingsMsg").textContent = "Izin notifikasi ditolak browser.";
+  }
+});
+checkBillNotifications();
+
+// ===== Foto struk dibaca AI (Gemini, kunci milik pengguna) =====
+$("geminiKey").value = localStorage.getItem("sakuku-gemini-key") || "";
+$("receiptBtn").addEventListener("click", async () => {
+  const file = $("receiptFile").files[0];
+  const key = $("geminiKey").value.trim();
+  if (!file) { $("receiptMsg").textContent = "Pilih foto struknya dulu."; return; }
+  if (!key) { $("receiptMsg").textContent = "Isi kunci API Gemini dulu. Gratis di aistudio.google.com."; return; }
+  localStorage.setItem("sakuku-gemini-key", key);
+  $("receiptMsg").textContent = "AI lagi baca struknya...";
+  try {
+    const base64 = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result).split(",")[1]);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+    const prompt = "Baca struk belanja ini. Balas HANYA JSON tanpa markdown: " +
+      '{"total": angka total bayar dalam rupiah tanpa titik, ' +
+      '"toko": "nama toko atau kosong", ' +
+      '"kategori": "salah satu dari Makan, Transport, Belanja, Tagihan, Hiburan, Kesehatan, Lain-lain"}';
+    const resp = await fetch(
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+        body: JSON.stringify({
+          contents: [{ parts: [
+            { text: prompt },
+            { inline_data: { mime_type: file.type || "image/jpeg", data: base64 } },
+          ] }],
+        }),
+      });
+    if (!resp.ok) throw new Error("API " + resp.status);
+    const data = await resp.json();
+    const text = data.candidates[0].content.parts.map((p) => p.text || "").join("");
+    const parsed = JSON.parse(text.replace(/```json|```/g, "").trim());
+    currentType = "expense";
+    document.querySelectorAll("#txForm .segmented button").forEach((b) =>
+      b.classList.toggle("active", b.dataset.type === "expense"));
+    fillCategories();
+    if (CATEGORIES.expense.includes(parsed.kategori)) categorySelect.value = parsed.kategori;
+    $("amount").value = Number(parsed.total).toLocaleString("id-ID");
+    $("note").value = parsed.toko || "Struk belanja";
+    $("receiptMsg").textContent = "Struk terbaca: " + rupiah(Number(parsed.total)) +
+      ". Cek dulu, lalu pencet Simpan catatan.";
+  } catch (err) {
+    $("receiptMsg").textContent = "Struk gagal dibaca (" + err.message +
+      "). Cek kunci API dan koneksi, atau isi manual saja.";
+  }
+});
+
+render();

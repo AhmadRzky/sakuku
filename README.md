@@ -1,6 +1,6 @@
-# Pencatat Keuangan
+# SakuKu
 
-Aplikasi web pencatat keuangan pribadi.
+SakuKu adalah aplikasi web pencatat keuangan pribadi.
 Catat pemasukan dan pengeluaran, lihat ringkasan bulanan, saldo per dompet,
 dan grafik pengeluaran per kategori.
 
@@ -41,6 +41,6 @@ Data tersimpan di browser (localStorage), tidak dikirim ke server mana pun.
 
 - **Web:** buka link GitHub Pages-nya di browser HP atau komputer. Tidak perlu install.
 - **Seperti aplikasi (PWA):** dari browser HP, pilih menu "Tambah ke layar utama" / "Install app". Ikonnya muncul seperti aplikasi dan bisa jalan offline.
-- **File tunggal:** kirim `pencatat-keuangan.html` lewat WhatsApp atau email, penerima buka file itu di browser.
+- **File tunggal:** kirim `sakuku.html` lewat WhatsApp atau email, penerima buka file itu di browser.
 - **Excel:** tombol "Export Excel (CSV)" menghasilkan file CSV yang bisa dibuka di Excel atau Google Sheets.
 - Data tiap orang tersimpan di browsernya sendiri, tidak terkumpul ke server.

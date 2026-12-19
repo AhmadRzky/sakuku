@@ -151,7 +151,7 @@ $("exportBtn").addEventListener("click", () => {
     .join("\n");
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
-  a.download = "pencatat-keuangan.csv";
+  a.download = "sakuku.csv";
   a.click();
   URL.revokeObjectURL(a.href);
 });

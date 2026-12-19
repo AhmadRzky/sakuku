@@ -1,6 +1,6 @@
 {
-  "name": "Pencatat Keuangan",
-  "short_name": "Keuangan",
+  "name": "SakuKu — Pencatat Keuangan",
+  "short_name": "SakuKu",
   "description": "Catat pemasukan, pengeluaran, budget, hutang piutang, dan target nabung.",
   "lang": "id",
   "start_url": ".",

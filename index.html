@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pencatat Keuangan</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg">
+  <meta name="theme-color" content="#1d7a4f">
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div>
+        <p class="eyebrow">Project pertamaku</p>
+        <h1>Pencatat Keuangan</h1>
+        <p class="sub">Catat uang masuk dan keluar. Simpel, cepat, jelas.</p>
+      </div>
+      <label class="month-picker">Bulan
+        <input type="month" id="monthFilter">
+      </label>
+    </header>
+
+    <section class="cards" aria-label="Ringkasan bulan ini">
+      <article class="card income"><span>Pemasukan</span><strong id="totalIncome">Rp0</strong></article>
+      <article class="card expense"><span>Pengeluaran</span><strong id="totalExpense">Rp0</strong></article>
+      <article class="card balance"><span>Sisa bulan ini</span><strong id="totalBalance">Rp0</strong></article>
+    </section>
+
+    <section class="grid">
+      <form id="txForm" class="panel">
+        <h2>Catat transaksi</h2>
+        <div class="segmented" role="group" aria-label="Jenis transaksi">
+          <button type="button" data-type="expense" class="active">Pengeluaran</button>
+          <button type="button" data-type="income">Pemasukan</button>
+        </div>
+        <label>Jumlah (Rp)
+          <input id="amount" type="number" min="1" step="1" inputmode="numeric" placeholder="25000" required>
+        </label>
+        <label>Kategori
+          <select id="category"></select>
+        </label>
+        <label>Dompet
+          <select id="wallet"></select>
+        </label>
+        <label>Tanggal
+          <input id="date" type="date" required>
+        </label>
+        <label>Catatan
+          <input id="note" type="text" maxlength="80" placeholder="Contoh: nasi padang">
+        </label>
+        <button class="primary" type="submit">Simpan catatan</button>
+        <p id="formMsg" class="msg" role="status"></p>
+      </form>
+
+      <div class="stack">
+        <section class="panel">
+          <h2>Saldo per dompet</h2>
+          <div id="walletList" class="wallet-list"></div>
+          <form id="walletForm" class="wallet-form">
+            <label>Tambah dompet sendiri
+              <input id="newWallet" type="text" maxlength="30" placeholder="Contoh: BCA, BRI, Mandiri, Jago">
+            </label>
+            <button type="submit">Tambah dompet</button>
+          </form>
+          <p class="empty">Punya 3 bank? Tambahkan satu-satu, misalnya BCA, BRI, dan Mandiri. Nama dompet bebas, e-wallet lain juga bisa.</p>
+        </section>
+        <section class="panel">
+          <h2>Pengeluaran per kategori</h2>
+          <div id="chart" class="chart"></div>
+        </section>
+      </div>
+    </section>
+
+    <section class="grid features">
+      <form id="budgetForm" class="panel">
+        <h2>Budget per kategori</h2>
+        <label>Kategori pengeluaran
+          <select id="budgetCategory"></select>
+        </label>
+        <label>Batas sebulan (Rp)
+          <input id="budgetAmount" type="number" min="1" step="1" inputmode="numeric" placeholder="1000000" required>
+        </label>
+        <button class="primary" type="submit">Simpan budget</button>
+        <div id="budgetList" class="feature-list"></div>
+      </form>
+
+      <div class="stack">
+        <form id="debtForm" class="panel">
+          <h2>Hutang dan piutang</h2>
+          <div class="segmented" role="group" aria-label="Jenis catatan hutang">
+            <button type="button" data-debt-type="hutang" class="active">Aku hutang</button>
+            <button type="button" data-debt-type="piutang">Orang hutang ke aku</button>
+          </div>
+          <label>Nama orang
+            <input id="debtName" type="text" maxlength="60" placeholder="Contoh: Budi" required>
+          </label>
+          <label>Jumlah (Rp)
+            <input id="debtAmount" type="number" min="1" step="1" inputmode="numeric" placeholder="400000" required>
+          </label>
+          <label>Tanggal bayar / ditagih
+            <input id="debtDue" type="date">
+          </label>
+          <label>Catatan
+            <input id="debtNote" type="text" maxlength="80" placeholder="Contoh: buat keperluan mendadak">
+          </label>
+          <button class="primary" type="submit">Simpan catatan</button>
+          <p id="debtSummary" class="summary-line"></p>
+          <div id="debtList" class="feature-list"></div>
+        </form>
+
+        <form id="goalForm" class="panel">
+          <h2>Target nabung</h2>
+          <label>Nama target
+            <input id="goalName" type="text" maxlength="60" placeholder="Contoh: HP baru" required>
+          </label>
+          <label>Target jumlah (Rp)
+            <input id="goalTarget" type="number" min="1" step="1" inputmode="numeric" placeholder="2000000" required>
+          </label>
+          <button class="primary" type="submit">Buat target</button>
+          <div id="goalList" class="feature-list"></div>
+        </form>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Riwayat bulan ini</h2>
+        <div class="actions">
+          <button id="sampleBtn" type="button">Isi contoh</button>
+          <button id="exportBtn" type="button">Export Excel (CSV)</button>
+        </div>
+      </div>
+      <div id="txList" class="tx-list"></div>
+      <p id="emptyState" class="empty">Belum ada catatan bulan ini. Catat transaksi pertamamu di form di atas, atau pencet "Isi contoh" buat lihat tampilannya.</p>
+    </section>
+
+    <footer>Data tersimpan di browser ini saja, tidak dikirim ke mana-mana.</footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

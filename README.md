@@ -1,0 +1,46 @@
+# Pencatat Keuangan
+
+Project coding pertama: aplikasi web pencatat keuangan pribadi.
+Catat pemasukan dan pengeluaran, lihat ringkasan bulanan, saldo per dompet,
+dan grafik pengeluaran per kategori.
+
+## Cara pakai
+
+Buka `index.html` di browser. Tidak perlu install apa-apa.
+Data tersimpan di browser (localStorage), tidak dikirim ke server mana pun.
+
+## Isi project
+
+- `index.html` — tampilan halaman
+- `style.css` — warna dan tata letak
+- `app.js` — logika aplikasi (simpan data, hitung ringkasan, gambar grafik)
+
+## Fitur versi 1
+
+1. Catat pemasukan dan pengeluaran (jumlah, kategori, dompet, tanggal, catatan)
+2. Kategori siap pakai: makan, transport, belanja, tagihan, hiburan, kesehatan, gaji, bonus, usaha
+3. Dompet terpisah: tunai, bank, ShopeePay, OVO, GoPay, DANA, e-wallet lain, plus dompet buatan sendiri dengan nama bebas (misalnya BCA, BRI, Mandiri), dengan saldo masing-masing
+4. Ringkasan per bulan: total masuk, total keluar, sisa
+5. Grafik pengeluaran per kategori
+6. Riwayat transaksi, bisa dihapus, bisa ganti bulan
+7. Tombol contoh dan export CSV (bisa dibuka di Excel)
+
+## Fitur versi 2
+
+8. Budget per kategori, dengan tanda Aman, Hampir habis (80%), dan Lewat budget
+9. Catatan hutang dan piutang: nama orang, jumlah, tanggal bayar, catatan, tandai lunas
+10. Target nabung: buat target, tambah tabungan, lihat progres dan kekurangannya
+
+## Rencana fitur berikutnya
+
+- Pengingat tagihan rutin
+- Foto struk dibaca AI, isi otomatis
+- Edit transaksi yang sudah tersimpan
+
+## Cara orang lain pakai
+
+- **Web:** buka link GitHub Pages-nya di browser HP atau komputer. Tidak perlu install.
+- **Seperti aplikasi (PWA):** dari browser HP, pilih menu "Tambah ke layar utama" / "Install app". Ikonnya muncul seperti aplikasi dan bisa jalan offline.
+- **File tunggal:** kirim `pencatat-keuangan.html` lewat WhatsApp atau email, penerima buka file itu di browser.
+- **Excel:** tombol "Export Excel (CSV)" menghasilkan file CSV yang bisa dibuka di Excel atau Google Sheets.
+- Data tiap orang tersimpan di browsernya sendiri, tidak terkumpul ke server.

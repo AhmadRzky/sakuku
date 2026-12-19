@@ -1,0 +1,14 @@
+{
+  "name": "Pencatat Keuangan",
+  "short_name": "Keuangan",
+  "description": "Catat pemasukan, pengeluaran, budget, hutang piutang, dan target nabung.",
+  "lang": "id",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#f4f6f3",
+  "theme_color": "#1d7a4f",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

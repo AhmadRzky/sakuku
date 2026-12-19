@@ -57,15 +57,14 @@ export default {
     if (url.pathname !== "/struk" || request.method !== "POST") {
       return json({ error: "tidak ditemukan" }, 404, origin);
     }
+    // Browser selalu mengirim Origin pada POST fetch; tolak asal lain.
+    // (Kalau nanti SakuKu pindah domain sendiri, tambahkan domainnya ke
+    // ALLOWED_ORIGINS di atas.)
+    if (!ALLOWED_ORIGINS.includes(origin)) {
+      return json({ error: "asal tidak diizinkan" }, 403, origin);
+    }
     if (!env.GEMINI_API_KEY) {
       return json({ error: "kunci API belum dipasang di server" }, 500, origin);
-    }
-    if (!(await checkRateLimit(request))) {
-      return json(
-        { error: "Batas baca struk hari ini habis, coba lagi besok." },
-        429,
-        origin,
-      );
     }
 
     let body;
@@ -81,6 +80,15 @@ export default {
     if (image.length > MAX_IMAGE_BYTES * 1.4) {
       return json({ error: "foto terlalu besar, maksimal 4 MB" }, 413, origin);
     }
+    // Batas harian dihitung hanya untuk foto valid yang benar-benar
+    // diteruskan ke AI, bukan untuk permintaan kosong/rusak.
+    if (!(await checkRateLimit(request))) {
+      return json(
+        { error: "Batas baca struk hari ini habis, coba lagi besok." },
+        429,
+        origin,
+      );
+    }
 
     const prompt =
       "Baca struk belanja ini. Balas HANYA JSON tanpa markdown: " +
@@ -89,7 +97,7 @@ export default {
       '"kategori": "salah satu dari Makan, Transport, Belanja, Tagihan, Hiburan, Kesehatan, Lain-lain"}';
 
     const resp = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
       {
         method: "POST",
         headers: {
